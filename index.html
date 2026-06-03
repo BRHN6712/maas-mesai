@@ -1,0 +1,471 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Maaş ve Mesai Tablosu</title>
+    <!-- Premium Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+    <!-- PWA Mobil Destek Elemanları -->
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#000000">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Maaş-Mesai">
+    <link rel="apple-touch-icon" href="icon-192.png">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Top Status Bar Mock (for app feel on desktop/mobile) -->
+        <div class="status-bar-mock">
+            <span class="time" id="mock-time">00:18</span>
+            <div class="icons">
+                <svg class="status-icon" viewBox="0 0 24 24"><path fill="currentColor" d="M12 3c-4.97 0-9 4.03-9 9 0 2.12.74 4.07 1.97 5.61L4.35 19.4c-.39.39-.39 1.02 0 1.41.39.39 1.02.39 1.41 0l1.9-1.9C9.07 19.57 10.48 20 12 20c4.97 0 9-4.03 9-9s-4.03-9-9-9zm0 15c-3.31 0-6-2.69-6-6s2.69-6 6-6 6 2.69 6 6-2.69 6-6 6z"/></svg>
+                <svg class="status-icon" viewBox="0 0 24 24"><path fill="currentColor" d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-6h2v6zm0-8h-2V7h2v2z"/></svg>
+                <div class="battery-icon">
+                    <div class="battery-level"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- App Header -->
+        <header class="app-header">
+            <div class="header-left">
+                <button class="icon-btn" id="btn-menu" aria-label="Menü">
+                    <svg viewBox="0 0 24 24" width="24" height="24" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg>
+                </button>
+                <button class="icon-btn" id="btn-info" aria-label="Bilgi">
+                    <svg viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="16" x2="12" y2="12"></line><line x1="12" y1="8" x2="12.01" y2="8"></line></svg>
+                </button>
+            </div>
+            
+            <div class="header-center">
+                <div class="year-select-container">
+                    <select id="year-select">
+                        <option value="2024">2024</option>
+                        <option value="2025">2025</option>
+                        <option value="2026" selected>2026</option>
+                        <option value="2027">2027</option>
+                        <option value="2028">2028</option>
+                        <option value="2029">2029</option>
+                        <option value="2030">2030</option>
+                    </select>
+                    <span class="select-arrow">
+                        <svg viewBox="0 0 24 24" width="16" height="16" stroke="currentColor" stroke-width="2" fill="none"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                    </span>
+                </div>
+            </div>
+
+            <div class="header-right">
+                <button class="icon-btn" id="btn-share" aria-label="Paylaş">
+                    <svg viewBox="0 0 24 24" width="22" height="22" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"></path><polyline points="16 6 12 2 8 6"></polyline><line x1="12" y1="2" x2="12" y2="15"></line></svg>
+                </button>
+                <span class="header-title">Maaş Tablosu</span>
+            </div>
+        </header>
+
+        <!-- Main Body -->
+        <main class="app-body">
+            
+            <!-- TAB 1: HESAPLAMALAR -->
+            <section id="tab-calculations" class="tab-content hidden">
+                <h1 class="page-title">Maaş Hesaplamaları</h1>
+                
+                <div class="summary-cards-grid">
+                    <div class="dashboard-card glow-card">
+                        <div class="card-label">Toplam Hak Ediş</div>
+                        <div class="card-value total-earning-val">0,00 ₺</div>
+                        <div class="card-sub">Base + Mesai + İkramiye</div>
+                    </div>
+                    <div class="dashboard-card">
+                        <div class="card-label">Toplam Mesai Kazancı</div>
+                        <div class="card-value total-overtime-val text-yellow">0,00 ₺</div>
+                        <div class="card-sub" id="calc-total-hours">0 Saat Toplam Mesai</div>
+                    </div>
+                </div>
+
+                <div class="details-section-card">
+                    <div class="section-header">
+                        <h2>Aylık Özet ve Döküm</h2>
+                        <button class="action-btn-outline" id="btn-export">
+                            <svg viewBox="0 0 24 24" width="16" height="16" stroke="currentColor" stroke-width="2" fill="none" class="btn-icon"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+                            Rapor İndir (CSV)
+                        </button>
+                    </div>
+                    
+                    <div class="table-container">
+                        <table class="payroll-table">
+                            <thead>
+                                <tr>
+                                    <th>Tarih</th>
+                                    <th>Açıklama</th>
+                                    <th>Süre</th>
+                                    <th>Katsayı</th>
+                                    <th>Tutar</th>
+                                    <th>İşlem</th>
+                                </tr>
+                            </thead>
+                            <tbody id="calculations-list">
+                                <!-- JS will populate this -->
+                                <tr>
+                                    <td colspan="6" class="empty-state">Bu ay için henüz mesai kaydı bulunmuyor.</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- TAB 2: MESAİLERİM (MAIN CALENDAR VIEW) -->
+            <section id="tab-calendar" class="tab-content">
+                <!-- Month Slider Header -->
+                <div class="month-navigator">
+                    <button class="nav-arrow" id="prev-month">
+                        <svg viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" stroke-width="2" fill="none"><polyline points="15 18 9 12 15 6"></polyline></svg>
+                    </button>
+                    <div class="month-labels">
+                        <span class="month-label faded" id="label-prev-month">NİSAN</span>
+                        <span class="month-label active" id="label-curr-month">MAYIS</span>
+                        <span class="month-label faded" id="label-next-month">HAZİRAN</span>
+                    </div>
+                    <button class="nav-arrow" id="next-month">
+                        <svg viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" stroke-width="2" fill="none"><polyline points="9 18 15 12 9 6"></polyline></svg>
+                    </button>
+                </div>
+
+                <!-- Calendar Grid -->
+                <div class="calendar-wrapper">
+                    <!-- Weekdays Header -->
+                    <div class="weekdays-grid">
+                        <span>Pzt</span>
+                        <span>Sal</span>
+                        <span>Çar</span>
+                        <span>Per</span>
+                        <span>Cum</span>
+                        <span>Cmt</span>
+                        <span>Paz</span>
+                    </div>
+                    <!-- Calendar Days Grid -->
+                    <div class="days-grid" id="calendar-days">
+                        <!-- JS populated days -->
+                    </div>
+                </div>
+
+                <!-- Details Card (Glassmorphism card from screenshot) -->
+                <div class="details-card-wrapper">
+                    <div class="details-glass-card">
+                        <!-- May Net Maaş Row -->
+                        <div class="detail-row clickable-row" id="row-net-salary">
+                            <span class="row-label">
+                                <span id="lbl-net-salary-month">Mayıs</span> Net Maaş:
+                                <button class="toggle-visibility-btn" id="toggle-salary-vis" aria-label="Maaş Gizle/Göster">
+                                    <!-- Eye icon path -->
+                                    <svg class="eye-icon" id="eye-open" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>
+                                    <!-- Eye-slash path -->
+                                    <svg class="eye-icon hidden" id="eye-closed" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"></path><line x1="1" y1="1" x2="23" y2="23"></line></svg>
+                                </button>
+                            </span>
+                            <div class="row-value-group">
+                                <span class="row-value maskable-value" id="val-net-salary">43.500,00 ₺</span>
+                                <span class="edit-indicator-inline">✎</span>
+                            </div>
+                        </div>
+                        
+                        <!-- Mesailer İle Row -->
+                        <div class="detail-row clickable-row" id="row-total-salary">
+                            <span class="row-label">Mesailer İle:</span>
+                            <div class="row-value-group">
+                                <span class="row-value maskable-value text-bold" id="val-total-salary">54.230,00 ₺</span>
+                                <span class="edit-indicator-inline">✎</span>
+                            </div>
+                        </div>
+
+                        <!-- İkramiye Row -->
+                        <div class="detail-row">
+                            <span class="row-label flex-row">
+                                İkramiye:
+                                <button class="add-bonus-btn" id="btn-edit-bonus" aria-label="İkramiye Düzenle">
+                                    <svg viewBox="0 0 24 24" width="14" height="14" stroke="currentColor" stroke-width="2" fill="none"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path><path d="M18.5 2.5a2.121 2.121 0 1 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path></svg>
+                                </button>
+                            </span>
+                            <span class="row-value maskable-value" id="val-bonus">0,00 ₺</span>
+                        </div>
+
+                        <!-- Seçilen Gün Row -->
+                        <div class="detail-row">
+                            <span class="row-label">Seçilen Gün:</span>
+                            <span class="row-value" id="val-selected-day">Bugün 30.05.2026</span>
+                        </div>
+
+                        <!-- Bilgi Row -->
+                        <div class="detail-row">
+                            <span class="row-label">Bilgi:</span>
+                            <span class="row-value text-gold" id="val-day-info">Kurban Bayramı 4. Gün</span>
+                        </div>
+
+                        <!-- Kayıtlı Mesai Row -->
+                        <div class="detail-row border-none">
+                            <span class="row-label">
+                                Kayıtlı Mesai:
+                                <button class="action-btn-inline-small" id="btn-cycle-overtime" aria-label="Hızlı Mesai Değiştir">
+                                    <svg viewBox="0 0 24 24" width="14" height="14" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67"></path></svg>
+                                </button>
+                            </span>
+                            <div class="row-value-group">
+                                <span class="row-value" id="val-registered-overtime">Kayıt Yok</span>
+                                <button class="btn-delete-overtime hidden" id="btn-delete-current-overtime" title="Mesaiyi Sil">
+                                    <svg viewBox="0 0 24 24" width="14" height="14" stroke="#FF3B30" stroke-width="2" fill="none"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Floating Quick Add Button for the Selected Day -->
+                    <button class="floating-add-btn" id="btn-floating-add">
+                        <svg viewBox="0 0 24 24" width="24" height="24" stroke="white" stroke-width="2.5" fill="none"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+                        <span>Mesai Ekle</span>
+                    </button>
+                </div>
+            </section>
+
+            <!-- TAB 3: TERCİHLER -->
+            <section id="tab-settings" class="tab-content hidden">
+                <h1 class="page-title">Tercihler ve Ayarlar</h1>
+
+                <div class="settings-group">
+                    <h2 class="settings-title">Maaş ve Çalışma Ayarları</h2>
+                    
+                    <div class="settings-card">
+                        <div class="input-group">
+                            <label for="input-base-salary">Aylık Net Maaş (₺)</label>
+                            <input type="number" id="input-base-salary" value="43500" placeholder="Örn: 45000">
+                        </div>
+
+                        <div class="input-group">
+                            <label for="input-monthly-hours">Aylık Yasal Çalışma Süresi (Saat)</label>
+                            <input type="number" id="input-monthly-hours" value="225" placeholder="Genelde 225">
+                            <small class="helper-text">Saatlik baz ücret: Net Maaş / Çalışma Süresi olarak hesaplanır.</small>
+                        </div>
+                        
+                        <div class="input-group">
+                            <label for="input-hourly-rate-override">Özel Saatlik Ücret (Boş bırakılırsa maaştan hesaplanır)</label>
+                            <input type="number" id="input-hourly-rate-override" placeholder="Örn: 200">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="settings-group">
+                    <h2 class="settings-title">Mesai Katsayıları</h2>
+                    <div class="settings-card grid-2-col">
+                        <div class="input-group">
+                            <label for="rate-weekday">Hafta İçi Mesai Çarpanı</label>
+                            <input type="number" id="rate-weekday" step="0.1" value="1.5">
+                        </div>
+                        <div class="input-group">
+                            <label for="rate-weekend">Hafta Sonu Mesai Çarpanı</label>
+                            <input type="number" id="rate-weekend" step="0.1" value="2.0">
+                        </div>
+                        <div class="input-group">
+                            <label for="rate-holiday">Resmi Tatil Mesai Çarpanı</label>
+                            <input type="number" id="rate-holiday" step="0.1" value="2.0">
+                        </div>
+                        <div class="input-group">
+                            <label for="rate-custom">Özel Mesai Çarpanı</label>
+                            <input type="number" id="rate-custom" step="0.1" value="3.0">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="settings-group">
+                    <h2 class="settings-title">Genel Tercihler</h2>
+                    <div class="settings-card">
+                        <div class="toggle-setting-row">
+                            <div class="toggle-labels">
+                                <div class="toggle-title">Resmi Tatilleri Göster</div>
+                                <div class="toggle-desc">Türkiye resmi tatil günleri takvimde otomatik renklendirilir.</div>
+                            </div>
+                            <label class="switch">
+                                <input type="checkbox" id="setting-show-holidays" checked>
+                                <span class="slider round"></span>
+                            </label>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="settings-group">
+                    <h2 class="settings-title">Veri Yönetimi</h2>
+                    <div class="settings-card vertical-buttons">
+                        <button class="action-btn-secondary" id="btn-export-data">
+                            Verileri Dışa Aktar (JSON)
+                        </button>
+                        
+                        <div class="file-upload-wrapper">
+                            <button class="action-btn-secondary" id="btn-import-trigger">Verileri İçe Aktar (JSON)</button>
+                            <input type="file" id="input-import-file" accept=".json" class="hidden-file-input">
+                        </div>
+
+                        <button class="action-btn-danger" id="btn-reset-data">
+                            Tüm Verileri Sıfırla
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+        </main>
+
+        <!-- Bottom Navigation Bar (Matching design) -->
+        <nav class="bottom-nav">
+            <button class="nav-item" id="nav-calculations" data-tab="tab-calculations">
+                <div class="nav-icon-wrapper">
+                    <svg viewBox="0 0 24 24" width="24" height="24" stroke="currentColor" stroke-width="2" fill="none"><rect x="4" y="4" width="16" height="16" rx="2" ry="2"></rect><line x1="9" y1="9" x2="15" y2="9"></line><line x1="9" y1="13" x2="15" y2="13"></line><line x1="9" y1="17" x2="15" y2="17"></line></svg>
+                </div>
+                <span>Hesaplamalar</span>
+            </button>
+            <button class="nav-item active" id="nav-calendar" data-tab="tab-calendar">
+                <div class="nav-icon-wrapper">
+                    <svg viewBox="0 0 24 24" width="24" height="24" stroke="currentColor" stroke-width="2" fill="none"><rect x="3" y="11" width="18" height="10" rx="2" ry="2"></rect><circle cx="12" cy="5" r="2"></circle><path d="M12 7v4M8 7v2M16 7v2"></path></svg>
+                </div>
+                <span>Mesailerim</span>
+                <!-- Glowing indicator under active tab -->
+                <div class="nav-active-glow"></div>
+            </button>
+            <button class="nav-item" id="nav-settings" data-tab="tab-settings">
+                <div class="nav-icon-wrapper">
+                    <svg viewBox="0 0 24 24" width="24" height="24" stroke="currentColor" stroke-width="2" fill="none"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>
+                </div>
+                <span>Tercihler</span>
+            </button>
+        </nav>
+
+        <!-- Overtime Bottom Drawer (iOS style drawer modal) -->
+        <div class="drawer-overlay" id="drawer-overlay"></div>
+        <div class="bottom-drawer" id="overtime-drawer">
+            <div class="drawer-handle"></div>
+            <div class="drawer-header">
+                <h3 id="drawer-title">Mesai Girişi - 30.05.2026</h3>
+                <button class="close-btn" id="btn-close-drawer">
+                    <svg viewBox="0 0 24 24" width="24" height="24" stroke="currentColor" stroke-width="2" fill="none"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+                </button>
+            </div>
+            
+            <form id="overtime-form" class="drawer-content">
+                <!-- Overtime Method Selection -->
+                <div class="form-group">
+                    <label>Mesai Giriş Türü</label>
+                    <div class="input-toggle-group">
+                        <button type="button" class="toggle-choice active" id="type-hours">Saat Bazlı</button>
+                        <button type="button" class="toggle-choice" id="type-amount">Tutar Bazlı</button>
+                    </div>
+                </div>
+
+                <!-- Hours Input Panel -->
+                <div class="form-panel" id="panel-hours">
+                    <div class="form-group">
+                        <label for="input-hours">Mesai Süresi (Saat)</label>
+                        <div class="number-stepper">
+                            <button type="button" class="step-btn" id="btn-hours-minus">-</button>
+                            <input type="number" id="input-hours" step="0.5" min="0.5" max="24" value="3">
+                            <button type="button" class="step-btn" id="btn-hours-plus">+</button>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="select-rate-type">Mesai Türü (Katsayı)</label>
+                        <select id="select-rate-type">
+                            <option value="weekday">Hafta İçi (%150)</option>
+                            <option value="weekend">Hafta Sonu (%200)</option>
+                            <option value="holiday" selected>Resmi/Dini Tatil (%200)</option>
+                            <option value="custom">Özel (%300)</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Flat Amount Input Panel (Hidden initially) -->
+                <div class="form-panel hidden" id="panel-amount">
+                    <div class="form-group">
+                        <label for="input-amount">Net Mesai Tutarı (₺)</label>
+                        <input type="number" id="input-amount" placeholder="Örn: 2900" min="0">
+                    </div>
+                </div>
+
+                <!-- Custom Note -->
+                <div class="form-group">
+                    <label for="input-note">Açıklama / Not</label>
+                    <input type="text" id="input-note" placeholder="Örn: Gece vardiyası, Bayram mesaisi">
+                </div>
+
+                <div class="drawer-actions">
+                    <button type="button" class="btn-secondary" id="btn-cancel-drawer">İptal</button>
+                    <button type="submit" class="btn-primary" id="btn-save-drawer">Kaydet</button>
+                </div>
+            </form>
+        </div>
+
+        <!-- Bonus Edit Modal -->
+        <div class="drawer-overlay" id="bonus-modal-overlay"></div>
+        <div class="modal-dialog" id="bonus-modal">
+            <div class="modal-header">
+                <h3>Aylık İkramiye/Ek Ödeme Düzenle</h3>
+                <button class="close-btn" id="btn-close-bonus-modal">
+                    <svg viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" stroke-width="2" fill="none"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div class="input-group">
+                    <label for="input-bonus-amount" id="lbl-bonus-month-title">Mayıs Ayı İkramiye Tutarı (₺)</label>
+                    <input type="number" id="input-bonus-amount" placeholder="0,00" min="0">
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn-secondary" id="btn-cancel-bonus-modal">Vazgeç</button>
+                <button class="btn-primary" id="btn-save-bonus">Kaydet</button>
+            </div>
+        </div>
+
+        <!-- Salary Edit Modal -->
+        <div class="drawer-overlay" id="salary-modal-overlay"></div>
+        <div class="modal-dialog" id="salary-modal">
+            <div class="modal-header">
+                <h3 id="salary-modal-title">Mayıs Maaş Ayarları</h3>
+                <button class="close-btn" id="btn-close-salary-modal">
+                    <svg viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" stroke-width="2" fill="none"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div class="input-group">
+                    <label for="input-net-salary-override">Bu Ayın Net Maaşı (₺)</label>
+                    <input type="number" id="input-net-salary-override" placeholder="Örn: 43500" min="0">
+                    <small class="helper-text">Boş bırakılırsa Tercihler'deki genel maaş (43.500 ₺) kullanılır.</small>
+                </div>
+                
+                <div class="toggle-setting-row" style="margin-top: 18px; margin-bottom: 8px;">
+                    <div class="toggle-labels">
+                        <div class="toggle-title">Toplamı Manuel Belirle</div>
+                        <div class="toggle-desc">Mesaili toplam tutarı otomatik hesaplamak yerine kendiniz elle yazın.</div>
+                    </div>
+                    <label class="switch">
+                        <input type="checkbox" id="chk-manual-total">
+                        <span class="slider round"></span>
+                    </label>
+                </div>
+
+                <div class="input-group" id="manual-total-container" style="margin-top: 8px;">
+                    <label for="input-manual-total-val">Mesailer Dahil Toplam Tutar (₺)</label>
+                    <input type="number" id="input-manual-total-val" placeholder="Örn: 54230" min="0" disabled>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn-secondary" id="btn-cancel-salary-modal">Vazgeç</button>
+                <button class="btn-primary" id="btn-save-salary-override">Kaydet</button>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Core App Logic -->
+    <script src="app.js"></script>
+</body>
+</html>
